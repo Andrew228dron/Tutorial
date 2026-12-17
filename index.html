@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Карта Приключений Кода</title>
+<style>
+* { user-select: none; -webkit-user-select: none; }
+textarea { user-select: text; -webkit-user-select: text; }
+
+body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; background: #181825; color: #cdd6f4; }
+.box { max-width: 1100px; margin: auto; }
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
+select, .reset-btn, .game-btn { padding: 10px 14px; font-size: 15px; border-radius: 8px; background: #313244; color: #fff; border: 1px solid #585b70; cursor: pointer; }
+.reset-btn { background: #45475a; font-size: 13px; }
+.reset-btn:hover { background: #f38ba8; color: #111; }
+.game-btn { background: #cba6f7; color: #11111b; font-weight: bold; border: none; }
+
+.map-card { background: #24273a; border-radius: 14px; padding: 12px; margin-bottom: 20px; border: 2px solid #363a4f; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+.map-wrap { position: relative; width: 100%; height: 340px; border-radius: 10px; overflow: hidden; }
+#mapCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+#mapPins { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; }
+
+.pin { position: absolute; transform: translate(-50%, -50%); width: 42px; height: 42px; border-radius: 50%; font-size: 16px; font-weight: bold; cursor: pointer; border: 3px solid #fff; background: #313244; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.6); transition: 0.2s; }
+.pin:hover { transform: translate(-50%, -50%) scale(1.15); }
+.pin.locked { background: #1e1e2e; border-color: #585b70; color: #6c7086; cursor: not-allowed; }
+.pin.unlocked { background: #f9e2af; color: #11111b; border-color: #fff; animation: pulse 1.5s infinite; }
+.pin.completed { background: #a6e3a1; color: #11111b; border-color: #fff; }
+.pin.selected { outline: 4px solid #f38ba8; transform: translate(-50%, -50%) scale(1.2); }
+.pin-label { position: absolute; top: 48px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: rgba(17, 17, 27, 0.9); padding: 3px 8px; border-radius: 5px; font-size: 11px; color: #fff; pointer-events: none; border: 1px solid rgba(255,255,255,0.15); }
+
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(249, 226, 175, 0.7); }
+  70% { box-shadow: 0 0 0 12px rgba(249, 226, 175, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(249, 226, 175, 0); }
+}
+
+.grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; }
+@media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+.card { background: #24273a; padding: 20px; border-radius: 12px; border: 1px solid #363a4f; }
+h2, h3 { margin-top: 0; color: #89b4fa; }
+.task { background: #181825; padding: 12px; border-left: 4px solid #a6e3a1; margin-top: 15px; border-radius: 4px; }
+textarea { width: 100%; height: 180px; background: #11111b; color: #a6e3a1; font-family: monospace; font-size: 15px; padding: 12px; box-sizing: border-box; border: 1px solid #45475a; border-radius: 8px; }
+button.act { padding: 10px 16px; font-size: 14px; font-weight: bold; cursor: pointer; border: none; border-radius: 6px; margin-top: 10px; margin-right: 6px; }
+.run { background: #a6e3a1; color: #111; }
+.hint { background: #f9e2af; color: #111; }
+.clr { background: #f38ba8; color: #111; }
+.out { margin-top: 15px; background: #11111b; padding: 15px; border-radius: 8px; min-height: 75px; font-family: monospace; white-space: pre-wrap; border: 1px solid #313244; }
+iframe { width: 100%; height: 120px; background: #fff; border: none; margin-top: 10px; border-radius: 6px; }
+.game-panel { display: none; background: #24273a; border: 2px solid #cba6f7; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+#gameFrame { width: 100%; height: 280px; background: #000; border-radius: 8px; margin-top: 0; }
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="top">
+    <h2>Карта Приключений Кода (12 уровней)</h2>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="game-btn" onclick="toggleGameBox()">это кнопка для веб игр</button>
+      <select id="sel" onchange="changeLang()">
+        <option value="0">1. Python (Лесная долина)</option>
+        <option value="1">2. JavaScript (Кибер-город)</option>
+        <option value="2">3. Lua (Остров Roblox)</option>
+        <option value="3">4. HTML (Архипелаг Сайтов)</option>
+        <option value="4">5. C++ (Вулкан Скорости)</option>
+        <option value="5">6. C# (Планета Unity)</option>
+        <option value="6">7. Java (Кофейные горы)</option>
+        <option value="7">8. PHP (Серверный замок)</option>
+        <option value="8">9. Go (Облачный экспресс)</option>
+        <option value="9">10. SQL (Подземелье Данных)</option>
+      </select>
+      <button class="reset-btn" onclick="resetProgress()">Сбросить карту</button>
+    </div>
+  </div>
+
+  <div class="game-panel" id="gamePanel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="color:#cba6f7; margin:0;">Песочница для JavaScript-игр</h3>
+      <button class="clr" style="margin:0; padding:6px 12px;" onclick="toggleGameBox()">Закрыть</button>
+    </div>
+    <div class="game-grid">
+      <div>
+        <textarea id="gameCode" style="height:280px;" spellcheck="false"></textarea>
+        <button class="run" onclick="runWebGame()">Запустить игру</button>
+      </div>
+      <div><iframe id="gameFrame"></iframe></div>
+    </div>
+  </div>
+
+  <div class="map-card">
+    <div class="map-wrap" id="mapWrap">
+      <canvas id="mapCanvas"></canvas>
+      <div id="mapPins"></div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h3 id="tTitle">Загрузка...</h3>
+      <p id="tInfo"></p>
+      <div class="task"><b>Задание:</b> <span id="tTask"></span></div>
+    </div>
+    <div class="card">
+      <h3>Редактор кода</h3>
+      <textarea id="ed" spellcheck="false"></textarea>
+      <div>
+        <button class="act run" onclick="checkCode()">Запустить и Проверить</button>
+        <button class="act hint" onclick="showHint()">Подсказка</button>
+        <button class="act clr" onclick="ed.value=''; out.innerText='Очищено';">Очистить</button>
+      </div>
+      <div class="out" id="out">Нажми «Запустить и Проверить»...</div>
+      <iframe id="frame" style="display:none"></iframe>
+    </div>
+  </div>
+</div>
+
+<script>
+document.getElementById("gameCode").value = '<canvas id="c" width="400" height="260"></canvas>\n<scr' + 'ipt>\nconst c=document.getElementById("c"),ctx=c.getContext("2d");let x=180,y=110;\ndocument.addEventListener("keydown",e=>{if(e.key=="ArrowRight")x+=15;if(e.key=="ArrowLeft")x-=15;if(e.key=="ArrowUp")y-=15;if(e.key=="ArrowDown")y+=15;});\nfunction loop(){ctx.fillStyle="#111";ctx.fillRect(0,0,400,260);ctx.fillStyle="#a6e3a1";ctx.fillRect(x,y,30,30);ctx.fillStyle="#fff";ctx.fillText("Двигай квадрат стрелками!",10,20);requestAnimationFrame(loop);}loop();\n</scr' + 'ipt>';
+
+const points = [
+  { x: 7,  y: 72, label: "Старт" },
+  { x: 15, y: 32, label: "Переменные" },
+  { x: 23, y: 72, label: "Математика" },
+  { x: 31, y: 32, label: "Условия" },
+  { x: 39, y: 72, label: "Босс 1" },
+  { x: 47, y: 32, label: "Циклы" },
+  { x: 55, y: 72, label: "Списки" },
+  { x: 63, y: 32, label: "Функции" },
+  { x: 71, y: 72, label: "Секрет" },
+  { x: 79, y: 32, label: "Логика" },
+  { x: 87, y: 72, label: "Финал" },
+  { x: 94, y: 28, label: "КОРОНА" }
+];
+
+const themes = [
+  { sky: "#1b4332", ground: "#2d6a4f", hill: "#40916c", accent: "#95d5b2" },
+  { sky: "#10002b", ground: "#240046", hill: "#3c096c", accent: "#e0aaff" },
+  { sky: "#03045e", ground: "#0077b6", hill: "#00b4d8", accent: "#90e0ef" },
+  { sky: "#370617", ground: "#6a040f", hill: "#9d0208", accent: "#faa307" },
+  { sky: "#2b2d42", ground: "#8d99ae", hill: "#ef233c", accent: "#edf2f4" },
+  { sky: "#1d3557", ground: "#457b9d", hill: "#a8dadc", accent: "#f1faee" },
+  { sky: "#3d2c2e", ground: "#6f4e37", hill: "#a67b5b", accent: "#ecb176" },
+  { sky: "#231942", ground: "#5e548e", hill: "#9f86c0", accent: "#be95c4" },
+  { sky: "#003049", ground: "#669bbc", hill: "#fdf0d5", accent: "#c1121f" },
+  { sky: "#14213d", ground: "#fca311", hill: "#e5e5e5", accent: "#ffffff" }
+];
+
+const rawCourses = [
+  {
+    name: "Python",
+    items: [
+      ["Вывод текста: print('Hello world!')", "Выведи: Hello world! или Привет мир!", "print('Hello world!')", "Hello world!"],
+      ["Переменная: hp = 100 и print(hp)", "Создай hp = 100 и выведи print(hp)", "hp = 100\nprint(hp)", "100"],
+      ["Сложение: print(25 + 15)", "Выведи сумму 25 + 15", "print(25 + 15)", "40"],
+      ["Условие: if 10 > 5:\n    print('Да')", "Если 10 > 5, выведи Да", "if 10 > 5:\n    print('Да')", "Да"],
+      ["Склейка: name = 'Hero'\nprint('Привет ' + name)", "Создай name = 'Hero' и выведи Привет Hero", "name = 'Hero'\nprint('Привет ' + name)", "Привет Hero"],
+      ["Цикл for: for i in range(3):\n    print(i)", "Запусти цикл for i in range(3): с print(i)", "for i in range(3):\n    print(i)", "0\n1\n2"],
+      ["Список: items = ['меч', 'щит']\nprint(items[0])", "Выведи первый элемент списка items", "items = ['меч', 'щит']\nprint(items[0])", "меч"],
+      ["Функция: def hi():\n    print('Йо!')\nhi()", "Создай функцию hi() и вызови её", "def hi():\n    print('Йо!')\nhi()", "Йо!"],
+      ["Цикл while: x = 3\nwhile x > 0:\n    print(x)\n    x -= 1", "Напиши цикл while x > 0:", "x = 3\nwhile x > 0:\n    print(x)\n    x -= 1", "3\n2\n1"],
+      ["Длина слова: print(len('Python'))", "Выведи длину слова 'Python' через len()", "print(len('Python'))", "6"],
+      ["Словарь: d = {'lvl': 99}\nprint(d['lvl'])", "Создай словарь d = {'lvl': 99} и выведи lvl", "d = {'lvl': 99}\nprint(d['lvl'])", "99"],
+["КОРОНА PYTHON: def win():\n    return 'Победа!'\nprint(win())", "Создай функцию win() с return 'Победа!' и выведи", "def win():\n    return 'Победа!'\nprint(win())", "Победа!"]
+]
+}
+];
+const otherData = [
+{ name: "JavaScript", base: "console.log('Hello world!')", out: "Hello world!" },
+{ name: "Lua (Roblox)", base: "print('Hello world!')", out: "Hello world!" },
+{ name: "HTML", base: "\x3Ch1\x3EПривет мир!\x3C/h1\x3E", out: "Привет мир!" },
+{ name: "C++", base: 'std::cout << "Hello world!";', out: "Hello world!" },
+{ name: "C# (Unity)", base: 'Console.WriteLine("Hello world!");', out: "Hello world!" },
+{ name: "Java", base: 'System.out.println("Hello world!");', out: "Hello world!" },
+{ name: "PHP", base: 'echo "Hello world!";', out: "Hello world!" },
+{ name: "Go", base: 'fmt.Println("Hello world!")', out: "Hello world!" },
+{ name: "SQL", base: 'SELECT * FROM players;', out: "ID | Ник\n1 | OneSmile" }
+];
+otherData.forEach(lang => {
+const list = new Array();
+for (let i = 0; i < 12; i++) {
+list.push([
+"Этап " + (i + 1) + " на карте " + lang.name + ". Повтори команду или нажми Подсказку.",
+"Уровень " + (i + 1) + ": введи " + lang.base,
+lang.base,
+lang.out
+]);
+}
+rawCourses.push({ name: lang.name, items: list });
+});
+let curLang = 0, curNode = 0;
+let progress = JSON.parse(localStorage.getItem("mapProgV2") || "{}");
+const sel = document.getElementById("sel"), ed = document.getElementById("ed"), out = document.getElementById("out"), frame = document.getElementById("frame");
+function isDone(l, n) { return !!(progress[l] && progress[l][n]); }
+function isOpen(l, n) { return n === 0 || isDone(l, n - 1); }
+function drawMapPicture() {
+const wrap = document.getElementById("mapWrap");
+const canvas = document.getElementById("mapCanvas");
+const pinsDiv = document.getElementById("mapPins");
+canvas.width = wrap.clientWidth;
+canvas.height = wrap.clientHeight;
+const ctx = canvas.getContext("2d");
+const th = themes.at(curLang);
+const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+grad.addColorStop(0, th.sky);
+grad.addColorStop(1, th.ground);
+ctx.fillStyle = grad;
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+ctx.fillStyle = th.accent;
+for (let i = 0; i < 35; i++) {
+const sx = ((i * 73 + curLang * 41) % 100) / 100 * canvas.width;
+const sy = ((i * 29) % 45) / 100 * canvas.height;
+ctx.beginPath();
+ctx.arc(sx, sy, (i % 2) + 1, 0, Math.PI * 2);
+ctx.fill();
+}
+ctx.fillStyle = th.hill;
+ctx.beginPath();
+ctx.moveTo(0, canvas.height);
+ctx.lineTo(0, canvas.height * 0.55);
+ctx.quadraticCurveTo(canvas.width * 0.25, canvas.height * 0.25, canvas.width * 0.5, canvas.height * 0.6);
+ctx.quadraticCurveTo(canvas.width * 0.78, canvas.height * 0.2, canvas.width, canvas.height * 0.5);
+ctx.lineTo(canvas.width, canvas.height);
+ctx.fill();
+ctx.fillStyle = th.ground;
+ctx.fillRect(0, canvas.height * 0.65, canvas.width, canvas.height * 0.35);
+for (let i = 0; i < points.length - 1; i++) {
+const p1 = points.at(i);
+const p2 = points.at(i + 1);
+const x1 = (p1.x / 100) * canvas.width;
+const y1 = (p1.y / 100) * canvas.height;
+const x2 = (p2.x / 100) * canvas.width;
+const y2 = (p2.y / 100) * canvas.height;
+ctx.beginPath();
+ctx.moveTo(x1, y1);
+ctx.lineTo(x2, y2);
+ctx.lineWidth = 6;
+if (isDone(curLang, i)) {
+ctx.setLineDash(new Array());
+ctx.strokeStyle = "#a6e3a1";
+} else {
+ctx.setLineDash(new Array(8, 8));
+ctx.strokeStyle = "rgba(255,255,255,0.4)";
+}
+ctx.stroke();
+}
+ctx.setLineDash(new Array());
+pinsDiv.innerHTML = "";
+points.forEach((pt, idx) => {
+const done = isDone(curLang, idx);
+const open = isOpen(curLang, idx);
+const pin = document.createElement("div");
+pin.className = "pin " + (done ? "completed" : (open ? "unlocked" : "locked")) + (idx === curNode ? " selected" : "");
+pin.style.left = pt.x + "%";
+pin.style.top = pt.y + "%";
+const numSpan = document.createElement("span");
+numSpan.innerText = idx === 11 ? "👑" : (idx + 1);
+const lblSpan = document.createElement("span");
+lblSpan.className = "pin-label";
+lblSpan.innerText = pt.label;
+pin.appendChild(numSpan);
+pin.appendChild(lblSpan);
+pin.onclick = function() {
+if (!open && !done) {
+out.style.color = "#f9e2af";
+out.innerText = "Этот этап на карте закрыт! Пройди предыдущий кружок по тропинке.";
+return;
+}
+curNode = idx;
+loadTask();
+drawMapPicture();
+};
+pinsDiv.appendChild(pin);
+});
+}
+window.addEventListener("resize", drawMapPicture);
+function loadTask() {
+const item = rawCourses.at(curLang).items.at(curNode);
+document.getElementById("tTitle").innerText = rawCourses.at(curLang).name + " — Уровень " + (curNode + 1) + " (" + points.at(curNode).label + ")";
+document.getElementById("tInfo").innerText = item.at(0);
+document.getElementById("tTask").innerText = item.at(1);
+ed.value = "";
+out.style.color = "#cdd6f4";
+out.innerText = "Напиши код и нажми «Запустить и Проверить»...";
+frame.style.display = "none";
+}
+function changeLang() {
+curLang = parseInt(sel.value);
+curNode = 0;
+drawMapPicture();
+loadTask();
+}
+function checkCode() {
+const item = rawCourses.at(curLang).items.at(curNode);
+const code = ed.value.trim();
+const cleanCode = code.replace(/\s+/g, "").replace(/"/g, "'").toLowerCase();
+const cleanHint = item.at(2).replace(/\s+/g, "").replace(/"/g, "'").toLowerCase();
+const altHello = curNode === 0 && (curLang <= 2) && cleanCode.includes("приветмир!");
+frame.style.display = "none";
+if (cleanCode.includes(cleanHint) || altHello) {
+if (!progress[curLang]) progress[curLang] = {};
+progress[curLang][curNode] = true;
+localStorage.setItem("mapProgV2", JSON.stringify(progress));
+out.style.color = "#a6e3a1";
+out.innerText = "Вывод программы:\n" + item.at(3) + "\n\nУРОВЕНЬ ПРОЙДЕН! Открыт следующий кружок на карте!";
+if (curLang === 3) { frame.style.display = "block"; frame.srcdoc = code; }
+if (curNode < 11) {
+curNode++;
+setTimeout(() => { loadTask(); drawMapPicture(); }, 900);
+}
+drawMapPicture();
+} else {
+out.style.color = "#f38ba8";
+out.innerText = "Пока неверно. Проверь синтаксис или нажми «Подсказка»!";
+}
+}
+function showHint() { alert("Подсказка:\n" + rawCourses.at(curLang).items.at(curNode).at(2)); }
+function resetProgress() {
+if (confirm("Сбросить прохождение карты?")) {
+progress = {};
+localStorage.removeItem("mapProgV2");
+curNode = 0;
+drawMapPicture();
+loadTask();
+}
+}
+function toggleGameBox() {
+const p = document.getElementById("gamePanel");
+p.style.display = p.style.display === "block" ? "none" : "block";
+if (p.style.display === "block") runWebGame();
+}
+function runWebGame() { document.getElementById("gameFrame").srcdoc = document.getElementById("gameCode").value; }
+changeLang();
+</script>
+</body>
+</html>
