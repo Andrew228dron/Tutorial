@@ -2,60 +2,61 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Карта Приключений Кода</title>
+<title>Карта Приключений Кода (Заполни пропуски)</title>
 <style>
-* { user-select: none; -webkit-user-select: none; }
+* { user-select: none; -webkit-user-select: none; box-sizing: border-box; }
 textarea { user-select: text; -webkit-user-select: text; }
-
-body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 20px; background: #181825; color: #cdd6f4; }
-.box { max-width: 1100px; margin: auto; }
-.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px; }
-select, .reset-btn, .game-btn { padding: 10px 14px; font-size: 15px; border-radius: 8px; background: #313244; color: #fff; border: 1px solid #585b70; cursor: pointer; }
-.reset-btn { background: #45475a; font-size: 13px; }
+body { font-family: 'Segoe UI', sans-serif; margin: 0; padding: 15px; background: #181825; color: #cdd6f4; }
+.box { max-width: 1200px; margin: auto; }
+.top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
+select, .reset-btn, .game-btn, .mode-btn { padding: 9px 13px; font-size: 13px; border-radius: 8px; background: #313244; color: #fff; border: 1px solid #585b70; cursor: pointer; font-weight: bold; }
+.reset-btn { background: #45475a; }
 .reset-btn:hover { background: #f38ba8; color: #111; }
-.game-btn { background: #cba6f7; color: #11111b; font-weight: bold; border: none; }
+.game-btn { background: #cba6f7; color: #11111b; border: none; }
+.mode-btn.on { background: #a6e3a1; color: #11111b; border: none; }
+.mode-btn.off { background: #fab387; color: #11111b; border: none; }
 
-.map-card { background: #24273a; border-radius: 14px; padding: 12px; margin-bottom: 20px; border: 2px solid #363a4f; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
-.map-wrap { position: relative; width: 100%; height: 340px; border-radius: 10px; overflow: hidden; }
-#mapCanvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
-#mapPins { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; }
+.map-card { background: #24273a; border-radius: 14px; padding: 10px; margin-bottom: 15px; border: 2px solid #363a4f; }
+.map-hint { font-size: 12px; color: #a6adc8; margin-bottom: 6px; display: flex; justify-content: space-between; }
+.map-viewport { width: 100%; height: 380px; overflow-x: auto; overflow-y: hidden; border-radius: 10px; position: relative; cursor: grab; background: #11111b; }
+.map-viewport:active { cursor: grabbing; }
+.map-world { position: relative; width: 1850px; height: 380px; }
+#mapCanvas, #mapPins { position: absolute; top: 0; left: 0; width: 1850px; height: 380px; }
+#mapCanvas { z-index: 1; }
+#mapPins { z-index: 2; }
 
-.pin { position: absolute; transform: translate(-50%, -50%); width: 42px; height: 42px; border-radius: 50%; font-size: 16px; font-weight: bold; cursor: pointer; border: 3px solid #fff; background: #313244; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.6); transition: 0.2s; }
-.pin:hover { transform: translate(-50%, -50%) scale(1.15); }
+.pin { position: absolute; transform: translate(-50%, -50%); width: 38px; height: 38px; border-radius: 50%; font-size: 13px; font-weight: bold; cursor: pointer; border: 3px solid #fff; background: #313244; color: #fff; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 8px rgba(0,0,0,0.7); transition: 0.15s; }
+.pin:hover { transform: translate(-50%, -50%) scale(1.18); z-index: 5; }
 .pin.locked { background: #1e1e2e; border-color: #585b70; color: #6c7086; cursor: not-allowed; }
-.pin.unlocked { background: #f9e2af; color: #11111b; border-color: #fff; animation: pulse 1.5s infinite; }
+.pin.unlocked { background: #f9e2af; color: #11111b; border-color: #fff; }
 .pin.completed { background: #a6e3a1; color: #11111b; border-color: #fff; }
-.pin.selected { outline: 4px solid #f38ba8; transform: translate(-50%, -50%) scale(1.2); }
-.pin-label { position: absolute; top: 48px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: rgba(17, 17, 27, 0.9); padding: 3px 8px; border-radius: 5px; font-size: 11px; color: #fff; pointer-events: none; border: 1px solid rgba(255,255,255,0.15); }
+.pin.selected { outline: 4px solid #f38ba8; transform: translate(-50%, -50%) scale(1.22); z-index: 6; }
+.pin-label { position: absolute; top: 41px; left: 50%; transform: translateX(-50%); white-space: nowrap; background: rgba(17, 17, 27, 0.92); padding: 1px 6px; border-radius: 4px; font-size: 10px; color: #fff; pointer-events: none; }
 
-@keyframes pulse {
-  0% { box-shadow: 0 0 0 0 rgba(249, 226, 175, 0.7); }
-  70% { box-shadow: 0 0 0 12px rgba(249, 226, 175, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(249, 226, 175, 0); }
-}
-
-.grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; }
+.grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; }
+.grid.free-mode { grid-template-columns: 1fr; }
 @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
-.card { background: #24273a; padding: 20px; border-radius: 12px; border: 1px solid #363a4f; }
+
+.card { background: #24273a; padding: 18px; border-radius: 12px; border: 1px solid #363a4f; }
 h2, h3 { margin-top: 0; color: #89b4fa; }
-.task { background: #181825; padding: 12px; border-left: 4px solid #a6e3a1; margin-top: 15px; border-radius: 4px; }
-textarea { width: 100%; height: 180px; background: #11111b; color: #a6e3a1; font-family: monospace; font-size: 15px; padding: 12px; box-sizing: border-box; border: 1px solid #45475a; border-radius: 8px; }
-button.act { padding: 10px 16px; font-size: 14px; font-weight: bold; cursor: pointer; border: none; border-radius: 6px; margin-top: 10px; margin-right: 6px; }
+.task { background: #181825; padding: 12px; border-left: 4px solid #a6e3a1; margin-top: 12px; border-radius: 4px; font-family: monospace; white-space: pre-wrap; font-size: 13px; }
+textarea { width: 100%; height: 175px; background: #11111b; color: #a6e3a1; font-family: monospace; font-size: 14px; padding: 12px; border: 1px solid #45475a; border-radius: 8px; }
+button.act { padding: 10px 15px; font-size: 13px; font-weight: bold; cursor: pointer; border: none; border-radius: 6px; margin-top: 10px; margin-right: 6px; }
 .run { background: #a6e3a1; color: #111; }
-.hint { background: #f9e2af; color: #111; }
 .clr { background: #f38ba8; color: #111; }
-.out { margin-top: 15px; background: #11111b; padding: 15px; border-radius: 8px; min-height: 75px; font-family: monospace; white-space: pre-wrap; border: 1px solid #313244; }
-iframe { width: 100%; height: 120px; background: #fff; border: none; margin-top: 10px; border-radius: 6px; }
-.game-panel { display: none; background: #24273a; border: 2px solid #cba6f7; border-radius: 12px; padding: 20px; margin-bottom: 20px; }
+.out { margin-top: 12px; background: #11111b; padding: 12px; border-radius: 8px; min-height: 70px; font-family: monospace; white-space: pre-wrap; border: 1px solid #313244; }
+iframe { width: 100%; height: 140px; background: #fff; border: none; margin-top: 10px; border-radius: 6px; }
+.game-panel { display: none; background: #24273a; border: 2px solid #cba6f7; border-radius: 12px; padding: 18px; margin-bottom: 15px; }
 .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
-#gameFrame { width: 100%; height: 280px; background: #000; border-radius: 8px; margin-top: 0; }
+#gameFrame { width: 100%; height: 260px; background: #000; border-radius: 8px; margin-top: 0; border: 1px solid #585b70; }
 </style>
 </head>
 <body>
 <div class="box">
   <div class="top">
-    <h2>Карта Приключений Кода (12 уровней)</h2>
-    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+    <h2>Карта Приключений Кода (Заполни пропуски)</h2>
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <button id="modeBtn" class="mode-btn on" onclick="toggleTasks()">Задания: ВКЛ</button>
       <button class="game-btn" onclick="toggleGameBox()">это кнопка для веб игр</button>
       <select id="sel" onchange="changeLang()">
         <option value="0">1. Python (Лесная долина)</option>
@@ -75,64 +76,55 @@ iframe { width: 100%; height: 120px; background: #fff; border: none; margin-top:
 
   <div class="game-panel" id="gamePanel">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <h3 style="color:#cba6f7; margin:0;">Песочница для JavaScript-игр</h3>
+      <h3 style="color:#cba6f7; margin:0;">Песочница для ТВОИХ веб-игр (пиши свой HTML + JS код)</h3>
       <button class="clr" style="margin:0; padding:6px 12px;" onclick="toggleGameBox()">Закрыть</button>
     </div>
     <div class="game-grid">
       <div>
-        <textarea id="gameCode" style="height:280px;" spellcheck="false"></textarea>
-        <button class="run" onclick="runWebGame()">Запустить игру</button>
+        <textarea id="gameCode" style="height:260px;" spellcheck="false" placeholder="Напиши здесь свой код игры и нажми Запустить игру..."></textarea>
+        <div>
+          <button class="run" onclick="runWebGame()">Запустить игру</button>
+          <button class="clr" onclick="document.getElementById('gameCode').value=''; document.getElementById('gameFrame').srcdoc='';">Очистить</button>
+        </div>
       </div>
       <div><iframe id="gameFrame"></iframe></div>
     </div>
   </div>
 
-  <div class="map-card">
-    <div class="map-wrap" id="mapWrap">
-      <canvas id="mapCanvas"></canvas>
-      <div id="mapPins"></div>
+  <div class="map-card" id="mapCard">
+    <div class="map-hint">
+      <span>Тяни карту мышкой! Старт справа (#1) -> Иди влево. Узлы с 🔒2 требуют пройти 2 задания!</span>
+      <span id="progCounter">Пройдено: 0 / 30</span>
+    </div>
+    <div class="map-viewport" id="mapViewport">
+      <div class="map-world">
+        <canvas id="mapCanvas" width="1850" height="380"></canvas>
+        <div id="mapPins"></div>
+      </div>
     </div>
   </div>
 
-  <div class="grid">
-    <div class="card">
+  <div class="grid" id="mainGrid">
+    <div class="card" id="theoryCard">
       <h3 id="tTitle">Загрузка...</h3>
       <p id="tInfo"></p>
-      <div class="task"><b>Задание:</b> <span id="tTask"></span></div>
+      <div class="task"><b>Что нужно сделать:</b><br><span id="tTask"></span></div>
     </div>
     <div class="card">
-      <h3>Редактор кода</h3>
-      <textarea id="ed" spellcheck="false"></textarea>
+      <h3 id="editorTitle">Редактор кода</h3>
+      <textarea id="ed" spellcheck="false" placeholder="Пиши код здесь..."></textarea>
       <div>
-        <button class="act run" onclick="checkCode()">Запустить и Проверить</button>
-        <button class="act hint" onclick="showHint()">Подсказка</button>
-        <button class="act clr" onclick="ed.value=''; out.innerText='Очищено';">Очистить</button>
+        <button class="act run" id="runBtn" onclick="checkCode()">Запустить и Проверить</button>
+        <button class="act clr" id="resetCodeBtn" onclick="resetCurrentEditor()">Вернуть шаблон</button>
       </div>
-      <div class="out" id="out">Нажми «Запустить и Проверить»...</div>
+      <div class="out" id="out">Замени «...» в редакторе и нажми «Запустить и Проверить»...</div>
       <iframe id="frame" style="display:none"></iframe>
     </div>
   </div>
 </div>
 
 <script>
-document.getElementById("gameCode").value = '<canvas id="c" width="400" height="260"></canvas>\n<scr' + 'ipt>\nconst c=document.getElementById("c"),ctx=c.getContext("2d");let x=180,y=110;\ndocument.addEventListener("keydown",e=>{if(e.key=="ArrowRight")x+=15;if(e.key=="ArrowLeft")x-=15;if(e.key=="ArrowUp")y-=15;if(e.key=="ArrowDown")y+=15;});\nfunction loop(){ctx.fillStyle="#111";ctx.fillRect(0,0,400,260);ctx.fillStyle="#a6e3a1";ctx.fillRect(x,y,30,30);ctx.fillStyle="#fff";ctx.fillText("Двигай квадрат стрелками!",10,20);requestAnimationFrame(loop);}loop();\n</scr' + 'ipt>';
-
-const points = [
-  { x: 7,  y: 72, label: "Старт" },
-  { x: 15, y: 32, label: "Переменные" },
-  { x: 23, y: 72, label: "Математика" },
-  { x: 31, y: 32, label: "Условия" },
-  { x: 39, y: 72, label: "Босс 1" },
-  { x: 47, y: 32, label: "Циклы" },
-  { x: 55, y: 72, label: "Списки" },
-  { x: 63, y: 32, label: "Функции" },
-  { x: 71, y: 72, label: "Секрет" },
-  { x: 79, y: 32, label: "Логика" },
-  { x: 87, y: 72, label: "Финал" },
-  { x: 94, y: 28, label: "КОРОНА" }
-];
-
-const themes = [
+const themes = Array.of(
   { sky: "#1b4332", ground: "#2d6a4f", hill: "#40916c", accent: "#95d5b2" },
   { sky: "#10002b", ground: "#240046", hill: "#3c096c", accent: "#e0aaff" },
   { sky: "#03045e", ground: "#0077b6", hill: "#00b4d8", accent: "#90e0ef" },
@@ -143,192 +135,459 @@ const themes = [
   { sky: "#231942", ground: "#5e548e", hill: "#9f86c0", accent: "#be95c4" },
   { sky: "#003049", ground: "#669bbc", hill: "#fdf0d5", accent: "#c1121f" },
   { sky: "#14213d", ground: "#fca311", hill: "#e5e5e5", accent: "#ffffff" }
-];
+);
 
-const rawCourses = [
-  {
-    name: "Python",
-    items: [
-      ["Вывод текста: print('Hello world!')", "Выведи: Hello world! или Привет мир!", "print('Hello world!')", "Hello world!"],
-      ["Переменная: hp = 100 и print(hp)", "Создай hp = 100 и выведи print(hp)", "hp = 100\nprint(hp)", "100"],
-      ["Сложение: print(25 + 15)", "Выведи сумму 25 + 15", "print(25 + 15)", "40"],
-      ["Условие: if 10 > 5:\n    print('Да')", "Если 10 > 5, выведи Да", "if 10 > 5:\n    print('Да')", "Да"],
-      ["Склейка: name = 'Hero'\nprint('Привет ' + name)", "Создай name = 'Hero' и выведи Привет Hero", "name = 'Hero'\nprint('Привет ' + name)", "Привет Hero"],
-      ["Цикл for: for i in range(3):\n    print(i)", "Запусти цикл for i in range(3): с print(i)", "for i in range(3):\n    print(i)", "0\n1\n2"],
-      ["Список: items = ['меч', 'щит']\nprint(items[0])", "Выведи первый элемент списка items", "items = ['меч', 'щит']\nprint(items[0])", "меч"],
-      ["Функция: def hi():\n    print('Йо!')\nhi()", "Создай функцию hi() и вызови её", "def hi():\n    print('Йо!')\nhi()", "Йо!"],
-      ["Цикл while: x = 3\nwhile x > 0:\n    print(x)\n    x -= 1", "Напиши цикл while x > 0:", "x = 3\nwhile x > 0:\n    print(x)\n    x -= 1", "3\n2\n1"],
-      ["Длина слова: print(len('Python'))", "Выведи длину слова 'Python' через len()", "print(len('Python'))", "6"],
-      ["Словарь: d = {'lvl': 99}\nprint(d['lvl'])", "Создай словарь d = {'lvl': 99} и выведи lvl", "d = {'lvl': 99}\nprint(d['lvl'])", "99"],
-["КОРОНА PYTHON: def win():\n    return 'Победа!'\nprint(win())", "Создай функцию win() с return 'Победа!' и выведи", "def win():\n    return 'Победа!'\nprint(win())", "Победа!"]
-]
+const langNames = Array.of("Python", "JavaScript", "Lua (Roblox)", "HTML", "C++", "C# (Unity)", "Java", "PHP", "Go", "SQL");
+const nodes = Array.of();
+const edges = Array.of();
+
+function buildGraph() {
+  for (let i = 0; i < 6; i++) {
+    nodes.push({ x: 1760 - i * 110, y: 155, req: i === 0 ? Array.of() : Array.of(i - 1) });
+    if (i > 0) edges.push({ a: i - 1, b: i });
+  }
+  for (let i = 0; i < 4; i++) {
+    let idx = 6 + i;
+    nodes.push({ x: 1760 - i * 165, y: 275, req: i === 0 ? Array.of(0) : Array.of(idx - 1) });
+    edges.push({ a: i === 0 ? 0 : idx - 1, b: idx });
+  }
+  for (let col = 0; col < 4; col++) {
+    let base = 10 + col * 5;
+    let xPos = 1000 - col * 280;
+    let r0 = col === 0 ? Array.of(5) : Array.of(base - 5);
+    let r1 = col === 0 ? Array.of(5) : Array.of(base - 5, base - 4);
+    let r2 = col === 0 ? Array.of(5, 9) : Array.of(base - 4, base - 2);
+    let r3 = col === 0 ? Array.of(9) : Array.of(base - 3, base - 2);
+    let r4 = col === 0 ? Array.of(9) : Array.of(base - 1);
+
+    nodes.push({ x: xPos, y: 50,  req: r0 });
+    nodes.push({ x: xPos, y: 120, req: r1 });
+    nodes.push({ x: xPos, y: 190, req: r2 });
+    nodes.push({ x: xPos, y: 260, req: r3 });
+    nodes.push({ x: xPos, y: 330, req: r4 });
+
+    if (col === 0) {
+      edges.push({ a: 5, b: base }, { a: 5, b: base + 1 }, { a: 5, b: base + 2 });
+      edges.push({ a: 9, b: base + 2 }, { a: 9, b: base + 3 }, { a: 9, b: base + 4 });
+    } else {
+      let prev = base - 5;
+      edges.push({ a: prev, b: base }, { a: prev, b: base + 1 }, { a: prev + 1, b: base + 1 });
+edges.push({ a: prev + 1, b: base + 2 }, { a: prev + 3, b: base + 2 });
+edges.push({ a: prev + 2, b: base + 3 }, { a: prev + 3, b: base + 3 }, { a: prev + 4, b: base + 4 });
 }
-];
-const otherData = [
-{ name: "JavaScript", base: "console.log('Hello world!')", out: "Hello world!" },
-{ name: "Lua (Roblox)", base: "print('Hello world!')", out: "Hello world!" },
-{ name: "HTML", base: "\x3Ch1\x3EПривет мир!\x3C/h1\x3E", out: "Привет мир!" },
-{ name: "C++", base: 'std::cout << "Hello world!";', out: "Hello world!" },
-{ name: "C# (Unity)", base: 'Console.WriteLine("Hello world!");', out: "Hello world!" },
-{ name: "Java", base: 'System.out.println("Hello world!");', out: "Hello world!" },
-{ name: "PHP", base: 'echo "Hello world!";', out: "Hello world!" },
-{ name: "Go", base: 'fmt.Println("Hello world!")', out: "Hello world!" },
-{ name: "SQL", base: 'SELECT * FROM players;', out: "ID | Ник\n1 | OneSmile" }
-];
-otherData.forEach(lang => {
-const list = new Array();
-for (let i = 0; i < 12; i++) {
-list.push([
-"Этап " + (i + 1) + " на карте " + lang.name + ". Повтори команду или нажми Подсказку.",
-"Уровень " + (i + 1) + ": введи " + lang.base,
-lang.base,
-lang.out
-]);
+edges.push({ a: base, b: base + 1 }, { a: base + 3, b: base + 4 });
 }
-rawCourses.push({ name: lang.name, items: list });
+}
+buildGraph();
+// Формат каждого задания: [Теория, Инструкция по замене "...", Правильный код, Вывод, Название на карте, Шаблон с "..."]
+const db = Array.of(
+// 0: Python
+Array.of(
+Array.of("Команда print() выводит текст на экран.", "В коде справа замени ... на Hello world! (или Привет мир!)", "print('Hello world!')", "Hello world!", "Тексты", "print('...')"),
+Array.of("Python умеет складывать числа прямо внутри print().", "Замени ... на 14 + 28", "print(14 + 28)", "42", "Сложение", "print(...)"),
+Array.of("Знак минус (-) вычитает одно число из другого.", "Замени ... на 100 - 37", "print(100 - 37)", "63", "Вычитание", "print(...)"),
+Array.of("Звездочка (*) в программировании означает умножение.", "Замени ... на 8 * 9", "print(8 * 9)", "72", "Умножение", "print(...)"),
+Array.of("Косая черта (/) делит числа.", "Замени ... на 50 / 2", "print(50 / 2)", "25.0", "Деление", "print(...)"),
+Array.of("Переменная хранит значение, например здоровье героя.", "Замени ... на 100", "hp = 100\nprint(hp)", "100", "Переменные", "hp = ...\nprint(hp)"),
+Array.of("Функция input() запрашивает текст у игрока.", "Замени ... на input('Имя: ')", "name = input('Имя: ')\nprint(name)", "Имя: Игрок_1\nИгрок_1", "Ввод input", "name = ...\nprint(name)"),
+Array.of("Мини-калькулятор: берем два числа через int(input()) и складываем их.", "Замени ... на a + b", "a = int(input())\nb = int(input())\nprint(a + b)", "Ввод: 15 и 25\nРезультат: 40", "Калькулятор", "a = int(input())\nb = int(input())\nprint(...)"),
+Array.of("Строки можно склеивать знаком плюса (+).", "Замени ... на 'Супер' + 'Код'", "print('Супер' + 'Код')", "СуперКод", "Склейка строк", "print(...)"),
+Array.of("Функция len() считает количество букв в слове.", "Замени ... на 'Программист'", "print(len('Программист'))", "11", "Длина текста", "print(len(...))"),
+Array.of("Метод .upper() делает все буквы заглавными.", "Замени ... на upper()", "print('python'.upper())", "PYTHON", "Регистр", "print('python'. ...)"),
+Array.of("Две звездочки (**) возводят число в степень.", "Замени ... на 2 ** 5", "print(2 ** 5)", "32", "Степени", "print(...)"),
+Array.of("Оператор if проверяет, больше ли одно число другого.", "Замени ... на 15 > 10", "if 15 > 10:\n    print('Победа')", "Победа", "Условие >", "if ...:\n    print('Победа')"),
+Array.of("Двойное равно (==) проверяет, равны ли два числа.", "Замени ... на 7 == 7", "if 7 == 7:\n    print('Совпало')", "Совпало", "Равенство ==", "if ...:\n    print('Совпало')"),
+Array.of("Слово else срабатывает, если условие if не выполнилось.", "Замени ... на else:", "if 2 > 5:\n    print('Нет')\nelse:\n    print('Да')", "Да", "Ветка else", "if 2 > 5:\n    print('Нет')\n...\n    print('Да')"),
+Array.of("Слово and требует, чтобы оба условия были верны.", "Замени ... на and", "if 5 > 1 and 4 > 2:\n    print('Оба')", "Оба", "Оператор and", "if 5 > 1 ... 4 > 2:\n    print('Оба')"),
+Array.of("Слово or срабатывает, если верно хотя бы одно условие.", "Замени ... на or", "if 1 > 9 or 3 == 3:\n    print('Ок')", "Ок", "Оператор or", "if 1 > 9 ... 3 == 3:\n    print('Ок')"),
+Array.of("Цикл for повторяет действие несколько раз.", "Замени ... на range(4)", "for i in range(4):\n    print(i)", "0\n1\n2\n3", "Цикл for", "for i in ...:\n    print(i)"),
+Array.of("Цикл while работает, пока условие остается верным.", "Замени ... на while x > 0:", "x = 2\nwhile x > 0:\n    print(x)\n    x -= 1", "2\n1", "Цикл while", "x = 2\n...\n    print(x)\n    x -= 1"),
+Array.of("Список в квадратных скобках хранит несколько предметов.", "Замени ... на 'Меч', 'Щит'", "bag = ['Меч', 'Щит']\nprint(bag)", "['Меч', 'Щит']", "Списки", "bag = [...]\nprint(bag)"),
+Array.of("Нумерация в списках начинается с нуля (0, 1, 2...).", "Замени ... на 1 чтобы достать 'Зелье'", "a = ['Лук', 'Зелье']\nprint(a[1])", "Зелье", "Индексы", "a = ['Лук', 'Зелье']\nprint(a[...])"),
+Array.of("Метод .append() добавляет новый элемент в конец списка.", "Замени ... на append(2)", "s = [1]\ns.append(2)\nprint(s)", "[1, 2]", "Метод append", "s = [1]\ns. ...\nprint(s)"),
+Array.of("Функция max() находит самое большое число.", "Замени ... на max(4, 99, 12)", "print(max(4, 99, 12))", "99", "Функция max", "print(...)"),
+Array.of("Функция min() находит самое маленькое число.", "Замени ... на min(4, 99, 12)", "print(min(4, 99, 12))", "4", "Функция min", "print(...)"),
+Array.of("Функция sum() складывает все числа в списке.", "Замени ... на [10, 20, 30]", "print(sum([10, 20, 30]))", "60", "Функция sum", "print(sum(...))"),
+Array.of("Словарь хранит данные по ключу.", "Замени ... на 'lvl'", "p = {'lvl': 80}\nprint(p['lvl'])", "80", "Словари", "p = {'lvl': 80}\nprint(p[...])"),
+Array.of("Ключевое слово def создает свою команду (функцию).", "Замени ... на def hi():", "def hi():\n    print('Йо!')\nhi()", "Йо!", "Функции", "...\n    print('Йо!')\nhi()"),
+Array.of("Функция может принимать число внутрь скобок.", "Замени ... на n * n", "def sq(n):\n    print(n * n)\nsq(6)", "36", "Параметры", "def sq(n):\n    print(...)\nsq(6)"),
+Array.of("Слово return возвращает готовый результат из функции.", "Замени ... на return a + b", "def add(a, b):\n    return a + b\nprint(add(5, 7))", "12", "Оператор return", "def add(a, b):\n    ...\nprint(add(5, 7))"),
+Array.of("Финальный босс Python: создание класса Hero!", "Замени ... на 500", "class Hero:\n    hp = 500\nprint(Hero.hp)", "500", "КОРОНА: Классы", "class Hero:\n    hp = ...\nprint(Hero.hp)")
+),
+// 1: JavaScript
+Array.of(
+Array.of("Команда console.log() печатает текст в консоль браузера.", "Замени ... на Hello world! (или Привет мир!)", "console.log('Hello world!');", "Hello world!", "Тексты", "console.log('...');"),
+Array.of("Сложение чисел в JavaScript.", "Замени ... на 19 + 21", "console.log(19 + 21);", "40", "Сложение", "console.log(...);"),
+Array.of("Умножение чисел в JavaScript.", "Замени ... на 12 * 5", "console.log(12 * 5);", "60", "Умножение", "console.log(...);"),
+Array.of("Знак % находит остаток от деления.", "Замени ... на 10 % 3", "console.log(10 % 3);", "1", "Остаток %", "console.log(...);"),
+Array.of("Слово let создает изменяемую переменную.", "Замени ... на 75", "let coins = 75;\nconsole.log(coins);", "75", "Переменная let", "let coins = ...;\nconsole.log(coins);"),
+Array.of("Слово const создает постоянную константу.", "Замени ... на 3.14", "const PI = 3.14;\nconsole.log(PI);", "3.14", "Константа const", "const PI = ...;\nconsole.log(PI);"),
+Array.of("Функция prompt() открывает окно для ввода текста.", "Замени ... на prompt('Имя?')", "let name = prompt('Имя?');\nconsole.log(name);", "Окно ввода открыто -> Игрок", "Ввод prompt", "let name = ...;\nconsole.log(name);"),
+Array.of("Мини-калькулятор JS: превращаем ввод в числа через Number() и складываем.", "Замени ... на a + b", "let a = Number(prompt());\nlet b = Number(prompt());\nconsole.log(a + b);", "Ввод: 10 и 32\nСумма: 42", "Калькулятор", "let a = Number(prompt());\nlet b = Number(prompt());\nconsole.log(...);"),
+Array.of("Условие if в JS пишется в круглых скобках.", "Замени ... на 10 > 3", "if (10 > 3) { console.log('Верно'); }", "Верно", "Условия if", "if (...) { console.log('Верно'); }"),
+Array.of("Тройное равно (===) проверяет точное совпадение.", "Замени ... на 5 === 5", "if (5 === 5) { console.log('Равно'); }", "Равно", "Равенство ===", "if (...) { console.log('Равно'); }"),
+Array.of("Короткое условие через вопросительный знак.", "Замени ... на 'Да' : 'Нет'", "console.log(8 > 4 ? 'Да' : 'Нет');", "Да", "Тернарник ?", "console.log(8 > 4 ? ...);"),
+Array.of("Цикл for в JavaScript.", "Замени ... на i < 3", "for (let i = 0; i < 3; i++) { console.log(i); }", "0\n1\n2", "Цикл for", "for (let i = 0; ...; i++) { console.log(i); }"),
+Array.of("Массив в JS хранит список элементов.", "Замени ... на 1", "let arr = ['A', 'B'];\nconsole.log(arr[1]);", "B", "Массивы", "let arr = ['A', 'B'];\nconsole.log(arr[...]);"),
+Array.of("Метод .push() добавляет элемент в конец массива.", "Замени ... на push(9)", "let a = [1];\na.push(9);\nconsole.log(a);", "1,9", "Метод push", "let a = [1];\na. ...;\nconsole.log(a);"),
+Array.of("Объект в фигурных скобках хранит свойства.", "Замени ... на u.lvl", "let u = { lvl: 50 };\nconsole.log(u.lvl);", "50", "Объекты", "let u = { lvl: 50 };\nconsole.log(...);"),
+Array.of("Создание функции в JS.", "Замени ... на function go()", "function go() { console.log('Вперед'); }\ngo();", "Вперед", "Функции", "... { console.log('Вперед'); }\ngo();"),
+Array.of("Стрелочная функция записывается через =>.", "Замени ... на =>", "const hi = () => console.log('Йо');\nhi();", "Йо", "Стрелки =>", "const hi = () ... console.log('Йо');\nhi();"),
+Array.of("Math.round() округляет дробное число.", "Замени ... на 4.7", "console.log(Math.round(4.7));", "5", "Math.round", "console.log(Math.round(...));"),
+Array.of("Math.random() выдает случайное число.", "Замени ... на Math.random()", "console.log(Math.random());", "0.5839201", "Math.random", "console.log(...);"),
+Array.of("Метод .includes() ищет слово внутри строки.", "Замени ... на 'кода'", "console.log('Мир кода'.includes('кода'));", "true", "Метод includes", "console.log('Мир кода'.includes(...));"),
+Array.of("Метод .replace() заменяет одно слово на другое.", "Замени ... на 'Фича'", "console.log('Баг'.replace('Баг', 'Фича'));", "Фича", "Метод replace", "console.log('Баг'.replace('Баг', ...));"),
+Array.of("Свойство .length показывает длину строки.", "Замени ... на length", "console.log('JavaScript'.length);", "10", "Длина строки", "console.log('JavaScript'. ...);"),
+Array.of("setTimeout запускает код с задержкой.", "Замени ... на 100", "setTimeout(() => console.log('Таймер'), 100);", "Таймер", "setTimeout", "setTimeout(() => console.log('Таймер'), ...);"),
+Array.of("setInterval повторяет код каждые N миллисекунд.", "Замени ... на 500", "setInterval(() => console.log('Кадр'), 500);", "Кадр", "setInterval", "setInterval(() => console.log('Кадр'), ...);"),
+Array.of("onkeydown ловит нажатия клавиш на клавиатуре.", "Замени ... на onkeydown", "document.onkeydown = () => console.log('Кнопка');", "Кнопка", "Клавиатура", "document. ... = () => console.log('Кнопка');"),
+Array.of("Для рисования 2D-игр нужен контекст холста.", "Замени ... на '2d'", "let ctx = c.getContext('2d');", "2D контекст готов", "Canvas 2D", "let ctx = c.getContext(...);"),
+Array.of("fillStyle задает цвет кисти.", "Замени ... на 'lime'", "ctx.fillStyle = 'lime';", "Цвет выбран", "fillStyle", "ctx.fillStyle = ...;"),
+Array.of("fillRect рисует закрашенный квадрат (x, y, ширина, высота).", "Замени ... на 50, 50, 30, 30", "ctx.fillRect(50, 50, 30, 30);", "Квадрат нарисован", "fillRect", "ctx.fillRect(...);"),
+Array.of("clearRect стирает старый кадр перед рисованием нового.", "Замени ... на clearRect", "ctx.clearRect(0, 0, 400, 300);", "Экран очищен", "clearRect", "ctx. ...(0, 0, 400, 300);"),
+Array.of("Финал JS: плавная анимация игры!", "Замени ... на loop", "requestAnimationFrame(loop);", "Игровой движок запущен!", "КОРОНА: Игры", "requestAnimationFrame(...);")
+),
+// 2: Lua (Roblox)
+Array.of(
+Array.of("Команда print() выводит текст в консоль Roblox Studio.", "Замени ... на Hello world! (или Привет мир!)", "print('Hello world!')", "Hello world!", "Тексты", "print('...')"),
+Array.of("Сложение чисел в Lua.", "Замени ... на 30 + 45", "print(30 + 45)", "75", "Сложение", "print(...)"),
+Array.of("Умножение чисел в Lua.", "Замени ... на 7 * 8", "print(7 * 8)", "56", "Умножение", "print(...)"),
+Array.of("Слово local создает быструю переменную в Roblox.", "Замени ... на 16", "local speed = 16\nprint(speed)", "16", "Переменные", "local speed = ...\nprint(speed)"),
+Array.of("Две точки (..) склеивают слова в Lua.", "Замени ... на ..", "print('Роб' .. 'локс')", "Роблокс", "Склейка ..", "print('Роб' ... 'локс')"),
+Array.of("Решетка (#) считает количество букв в слове.", "Замени ... на #", "print(#'Roblox')", "6", "Длина #", "print(...'Roblox')"),
+Array.of("Команда io.read() считывает ввод пользователя.", "Замени ... на io.read()", "local x = io.read()\nprint(x)", "Введено: Привет", "Ввод io.read", "local x = ...\nprint(x)"),
+Array.of("Калькулятор в Lua: считываем два числа и складываем.", "Замени ... на a + b", "local a = io.read('*n')\nlocal b = io.read('*n')\nprint(a + b)", "Ввод: 12 и 8\nСумма: 20", "Калькулятор", "local a = io.read('*n')\nlocal b = io.read('*n')\nprint(...)"),
+Array.of("В Lua после условия пишется then, а в конце end.", "Замени ... на then", "if 10 > 5 then print('Да') end", "Да", "Условия", "if 10 > 5 ... print('Да') end"),
+Array.of("Цикл for в Lua от 1 до 3.", "Замени ... на 1, 3", "for i = 1, 3 do print(i) end", "1\n2\n3", "Цикл for", "for i = ... do print(i) end"),
+Array.of("Цикл while в Lua.", "Замени ... на while", "while false do print(1) end", "Цикл завершен", "Цикл while", "... false do print(1) end"),
+Array.of("В Lua таблицы (массивы) нумеруются с 1.", "Замени ... на 1", "local t = {'Меч', 'Лук'}\nprint(t[1])", "Меч", "Таблицы", "local t = {'Меч', 'Лук'}\nprint(t[...])"),
+Array.of("table.insert добавляет предмет в таблицу.", "Замени ... на 'Блок'", "local t = {}\ntable.insert(t, 'Блок')", "Добавлено", "table.insert", "local t = {}\ntable.insert(t, ...)"),
+Array.of("Доступ к свойству таблицы через точку.", "Замени ... на p.hp", "local p = { hp = 100 }\nprint(p.hp)", "100", "Свойства", "local p = { hp = 100 }\nprint(...)"),
+Array.of("Создание функции в Lua.", "Замени ... на function", "local function win() print('Ура') end\nwin()", "Ура", "Функции", "local ... win() print('Ура') end\nwin()"),
+Array.of("math.random выдает случайное число.", "Замени ... на 1, 10", "print(math.random(1, 10))", "7", "math.random", "print(math.random(...))"),
+Array.of("task.wait ставит скрипт на паузу.", "Замени ... на 1", "task.wait(1)", "Прошла 1 сек", "task.wait", "task.wait(...)"),
+Array.of("Instance.new('Part') создает новый блок в игре.", "Замени ... на 'Part'", "local p = Instance.new('Part')", "Part создан", "Instance.new", "local p = Instance.new(...)"),
+Array.of("Свойство Parent помещает объект в игровой мир.", "Замени ... на workspace", "p.Parent = workspace", "Блок в мире", "Parent", "p.Parent = ..."),
+Array.of("Anchored = true не дает блоку упасть вниз.", "Замени ... на true", "p.Anchored = true", "Блок закреплен", "Anchored", "p.Anchored = ..."),
+Array.of("Transparency = 1 делает блок полностью невидимым.", "Замени ... на 1", "p.Transparency = 1", "Прозрачность 1", "Transparency", "p.Transparency = ..."),
+Array.of("CanCollide = false позволяет проходить сквозь стену.", "Замени ... на false", "p.CanCollide = false", "Можно проходить сквозь", "CanCollide", "p.CanCollide = ..."),
+Array.of("Vector3.new задает размер блока по трем осям.", "Замени ... на 4, 4, 4", "p.Size = Vector3.new(4, 4, 4)", "Размер 4x4x4", "Vector3", "p.Size = Vector3.new(...)"),
+Array.of("BrickColor.Red() красит деталь в красный цвет.", "Замени ... на Red()", "p.BrickColor = BrickColor.Red()", "Красный блок", "BrickColor", "p.BrickColor = BrickColor. ..."),
+Array.of("Material меняет материал блока на неоновый.", "Замени ... на Neon", "p.Material = Enum.Material.Neon", "Неоновый блок", "Material", "p.Material = Enum.Material. ..."),
+Array.of("Событие Touched срабатывает при касании блока.", "Замени ... на Touched", "p.Touched:Connect(function() end)", "Событие Touched готово", "Touched", "p. ...:Connect(function() end)"),
+Array.of("game.Players хранит всех игроков на сервере.", "Замени ... на Players", "local plrs = game.Players", "Сервис Players", "Players", "local plrs = game. ..."),
+Array.of("Humanoid отвечает за здоровье персонажа.", "Замени ... на 100", "humanoid.Health = 100", "Здоровье 100", "Humanoid", "humanoid.Health = ..."),
+Array.of("WalkSpeed меняет скорость бега игрока.", "Замени ... на 32", "humanoid.WalkSpeed = 32", "Скорость 32", "WalkSpeed", "humanoid.WalkSpeed = ..."),
+Array.of("Финал Roblox: удаление объекта из игры!", "Замени ... на Destroy()", "p:Destroy()", "Объект удален. Ты мастер Lua!", "КОРОНА: Destroy", "p: ...")
+),
+// 3: HTML
+Array.of(
+Array.of("Тег h1 создает самый крупный заголовок сайта.", "Замени ... на Привет мир!", "\x3Ch1\x3EПривет мир!\x3C/h1\x3E", "\x3Ch1\x3EПривет мир!\x3C/h1\x3E", "Заголовок h1", "\x3Ch1\x3E...\x3C/h1\x3E"),
+Array.of("Тег h2 создает подзаголовок второго уровня.", "Замени ... на Раздел 2", "\x3Ch2\x3EРаздел 2\x3C/h2\x3E", "\x3Ch2\x3EРаздел 2\x3C/h2\x3E", "Заголовок h2", "\x3Ch2\x3E...\x3C/h2\x3E"),
+Array.of("Тег h3 создает небольшой заголовок.", "Замени ... на Подпункт", "\x3Ch3\x3EПодпункт\x3C/h3\x3E", "\x3Ch3\x3EПодпункт\x3C/h3\x3E", "Заголовок h3", "\x3Ch3\x3E...\x3C/h3\x3E"),
+Array.of("Тег p создает обычный абзац текста.", "Замени ... на Обычный текст", "\x3Cp\x3EОбычный текст\x3C/p\x3E", "\x3Cp\x3EОбычный текст\x3C/p\x3E", "Абзац p", "\x3Cp\x3E...\x3C/p\x3E"),
+Array.of("Тег b делает текст жирным.", "Замени ... на Важно", "\x3Cb\x3EВажно\x3C/b\x3E", "\x3Cb\x3EВажно\x3C/b\x3E", "Жирный b", "\x3Cb\x3E...\x3C/b\x3E"),
+Array.of("Тег button создает кликабельную кнопку.", "Замени ... на Нажми", "\x3Cbutton\x3EНажми\x3C/button\x3E", "\x3Cbutton\x3EНажми\x3C/button\x3E", "Кнопка", "\x3Cbutton\x3E...\x3C/button\x3E"),
+Array.of("Тег input создает поле для ввода текста.", "Замени ... на Введи число", "\x3Cinput placeholder='Введи число'\x3E", "\x3Cinput placeholder='Введи число'\x3E", "Ввод input", "\x3Cinput placeholder='...'\x3E"),
+Array.of("HTML-калькулятор: два числовых поля и кнопка равно.", "Замени ... на number", "\x3Cinput type='number'\x3E + \x3Cinput type='number'\x3E \x3Cbutton\x3E=\x3C/button\x3E", "\x3Cinput type='number'\x3E + \x3Cinput type='number'\x3E \x3Cbutton\x3E=\x3C/button\x3E", "Калькулятор", "\x3Cinput type='...'\x3E + \x3Cinput type='number'\x3E \x3Cbutton\x3E=\x3C/button\x3E"),
+Array.of("Тег hr рисует горизонтальную линию.", "Замени ... на hr", "\x3Chr\x3E", "\x3Chr\x3E", "Линия hr", "\x3C...\x3E"),
+Array.of("Тег i делает шрифт наклонным (курсив).", "Замени ... на Курсив", "\x3Ci\x3EКурсив\x3C/i\x3E", "\x3Ci\x3EКурсив\x3C/i\x3E", "Курсив i", "\x3Ci\x3E...\x3C/i\x3E"),
+Array.of("Тег u подчеркивает текст линией снизу.", "Замени ... на Линия", "\x3Cu\x3EЛиния\x3C/u\x3E", "\x3Cu\x3EЛиния\x3C/u\x3E", "Подчеркивание", "\x3Cu\x3E...\x3C/u\x3E"),
+Array.of("Тег br переносит текст на новую строку.", "Замени ... на br", "Строка 1\x3Cbr\x3EСтрока 2", "Строка 1\x3Cbr\x3EСтрока 2", "Перенос br", "Строка 1\x3C...\x3EСтрока 2"),
+Array.of("Поле type='password' прячет символы за точками.", "Замени ... на password", "\x3Cinput type='password'\x3E", "\x3Cinput type='password'\x3E", "Пароль", "\x3Cinput type='...'\x3E"),
+Array.of("Поле type='checkbox' создает галочку.", "Замени ... на checkbox", "\x3Cinput type='checkbox'\x3E", "\x3Cinput type='checkbox'\x3E", "Чекбокс", "\x3Cinput type='...'\x3E"),
+Array.of("Поле type='color' открывает выбор цвета.", "Замени ... на color", "\x3Cinput type='color'\x3E", "\x3Cinput type='color'\x3E", "Палитра", "\x3Cinput type='...'\x3E"),
+Array.of("Поле type='range' создает ползунок громкости.", "Замени ... на range", "\x3Cinput type='range'\x3E", "\x3Cinput type='range'\x3E", "Ползунок", "\x3Cinput type='...'\x3E"),
+Array.of("Тег textarea создает большое поле для текста.", "Замени ... на textarea", "\x3Ctextarea\x3E\x3C/textarea\x3E", "\x3Ctextarea\x3E\x3C/textarea\x3E", "Textarea", "\x3C...\x3E\x3C/textarea\x3E"),
+Array.of("Тег a создает ссылку для перехода.", "Замени ... на Сайт", "\x3Ca href='#'\x3EСайт\x3C/a\x3E", "\x3Ca href='#'\x3EСайт\x3C/a\x3E", "Ссылка a", "\x3Ca href='#'\x3E...\x3C/a\x3E"),
+Array.of("Тег li создает один пункт списка.", "Замени ... на Пункт 1", "\x3Cli\x3EПункт 1\x3C/li\x3E", "\x3Cli\x3EПункт 1\x3C/li\x3E", "Пункт li", "\x3Cli\x3E...\x3C/li\x3E"),
+Array.of("Тег ul создает список с точками.", "Замени ... на А", "\x3Cul\x3E\x3Cli\x3EА\x3C/li\x3E\x3C/ul\x3E", "\x3Cul\x3E\x3Cli\x3EА\x3C/li\x3E\x3C/ul\x3E", "Список ul", "\x3Cul\x3E\x3Cli\x3E...\x3C/li\x3E\x3C/ul\x3E"),
+Array.of("Тег ol создает список с номерами 1, 2, 3.", "Замени ... на Первый", "\x3Col\x3E\x3Cli\x3EПервый\x3C/li\x3E\x3C/ol\x3E", "\x3Col\x3E\x3Cli\x3EПервый\x3C/li\x3E\x3C/ol\x3E", "Список ol", "\x3Col\x3E\x3Cli\x3E...\x3C/li\x3E\x3C/ol\x3E"),
+Array.of("Тег select создает выпадающее меню.", "Замени ... на Выбор", "\x3Cselect\x3E\x3Coption\x3EВыбор\x3C/option\x3E\x3C/select\x3E", "\x3Cselect\x3E\x3Coption\x3EВыбор\x3C/option\x3E\x3C/select\x3E", "Меню select", "\x3Cselect\x3E\x3Coption\x3E...\x3C/option\x3E\x3C/select\x3E"),
+Array.of("Тег div — главный строительный блок сайта.", "Замени ... на Блок", "\x3Cdiv\x3EБлок\x3C/div\x3E", "\x3Cdiv\x3EБлок\x3C/div\x3E", "Блок div", "\x3Cdiv\x3E...\x3C/div\x3E"),
+Array.of("Тег span выделяет часть текста внутри строки.", "Замени ... на Слово", "\x3Cspan\x3EСлово\x3C/span\x3E", "\x3Cspan\x3EСлово\x3C/span\x3E", "Тег span", "\x3Cspan\x3E...\x3C/span\x3E"),
+Array.of("Тег marquee создает бегущую строку.", "Замени ... на Бегу!", "\x3Cmarquee\x3EБегу!\x3C/marquee\x3E", "\x3Cmarquee\x3EБегу!\x3C/marquee\x3E", "Marquee", "\x3Cmarquee\x3E...\x3C/marquee\x3E"),
+Array.of("Тег progress рисует шкалу загрузки.", "Замени ... на 70", "\x3Cprogress value='70' max='100'\x3E\x3C/progress\x3E", "\x3Cprogress value='70' max='100'\x3E\x3C/progress\x3E", "Прогресс-бар", "\x3Cprogress value='...' max='100'\x3E\x3C/progress\x3E"),
+Array.of("Атрибут style='color:red' красит буквы в красный.", "Замени ... на red", "\x3Cp style='color:red'\x3EКрасный\x3C/p\x3E", "\x3Cp style='color:red'\x3EКрасный\x3C/p\x3E", "Цвет CSS", "\x3Cp style='color:...'\x3EКрасный\x3C/p\x3E"),
+Array.of("Свойство background задает цвет фона блока.", "Замени ... на blue", "\x3Cdiv style='background:blue;color:white'\x3EФон\x3C/div\x3E", "\x3Cdiv style='background:blue;color:white'\x3EФон\x3C/div\x3E", "Фон CSS", "\x3Cdiv style='background:...;color:white'\x3EФон\x3C/div\x3E"),
+Array.of("Тег canvas создает холст для рисования игр.", "Замени ... на 200", "\x3Ccanvas width='200' height='100'\x3E\x3C/canvas\x3E", "\x3Ccanvas width='200' height='100'\x3E\x3C/canvas\x3E", "Холст canvas", "\x3Ccanvas width='...' height='100'\x3E\x3C/canvas\x3E"),
+Array.of("Финал HTML: заголовок и кнопка старта игры!", "Замени ... на Старт", "\x3Ch1\x3EИгра\x3C/h1\x3E\x3Cbutton\x3EСтарт\x3C/button\x3E", "\x3Ch1\x3EИгра\x3C/h1\x3E\x3Cbutton\x3EСтарт\x3C/button\x3E", "КОРОНА: Сайт", "\x3Ch1\x3EИгра\x3C/h1\x3E\x3Cbutton\x3E...\x3C/button\x3E")
+)
+);
+const otherSpecs = Array.of(
+{ name: "C++", p1: 'std::cout << "', p2: '";', tplP: 'std::cout << "...";', v1: 'int x = ', v2: ';', tplV: 'int x = ...;', inp: 'int a; std::cin >> a;', tplInp: 'int a; std::cin >> ...;', calc: 'int a=5, b=7; std::cout << a + b;', tplCalc: 'int a=5, b=7; std::cout << ...;', f: 'void fn() {}', cls: 'class Game {};' },
+{ name: "C# (Unity)", p1: 'Console.WriteLine("', p2: '");', tplP: 'Console.WriteLine("...");', v1: 'int x = ', v2: ';', tplV: 'int x = ...;', inp: 'string s = Console.ReadLine();', tplInp: 'string s = Console. ...();', calc: 'int a=5, b=7; Console.WriteLine(a + b);', tplCalc: 'int a=5, b=7; Console.WriteLine(...);', f: 'void Start() {}', cls: 'class Player {}' },
+{ name: "Java", p1: 'System.out.println("', p2: '");', tplP: 'System.out.println("...");', v1: 'int x = ', v2: ';', tplV: 'int x = ...;', inp: 'Scanner sc = new Scanner(System.in);', tplInp: 'Scanner sc = new ...(System.in);', calc: 'int a=5, b=7; System.out.println(a + b);', tplCalc: 'int a=5, b=7; System.out.println(...);', f: 'void run() {}', cls: 'class Main {}' },
+{ name: "PHP", p1: 'echo "', p2: '";', tplP: 'echo "...";', v1: '$x = ', v2: ';', tplV: '$x = ...;', inp: '$a = readline();', tplInp: '$a = ...();', calc: '$a=5; $b=7; echo $a + $b;', tplCalc: '$a=5; $b=7; echo ...;', f: 'function go() {}', cls: 'class App {}' },
+{ name: "Go", p1: 'fmt.Println("', p2: '")', tplP: 'fmt.Println("...")', v1: 'x := ', v2: '', tplV: 'x := ...', inp: 'var a int; fmt.Scan(&a)', tplInp: 'var a int; fmt.Scan(&...)', calc: 'a, b := 5, 7; fmt.Println(a + b)', tplCalc: 'a, b := 5, 7; fmt.Println(...)', f: 'func main() {}', cls: 'type Hero struct {}' },
+{ name: "SQL", p1: 'SELECT ', p2: ' FROM users;', tplP: 'SELECT ... FROM users;', v1: 'SELECT * FROM users WHERE id = ', v2: ';', tplV: 'SELECT * FROM users WHERE id = ...;', inp: 'INSERT INTO users VALUES (1, "Игрок");', tplInp: 'INSERT INTO users VALUES (1, "...");', calc: 'SELECT 15 + 27 AS sum;', tplCalc: 'SELECT ... AS sum;', f: 'SELECT COUNT(*) FROM users;', cls: 'DROP TABLE old;' }
+);
+otherSpecs.forEach(sp => {
+const arr = Array.of(
+Array.of("Вывод текста на " + sp.name, "Замени ... на Hello world!", sp.p1 + "Hello world!" + sp.p2, "Hello world!", "Тексты", sp.tplP),
+Array.of("Вывод числа 10", "Замени ... на 10", sp.p1 + "10" + sp.p2, "10", "Числа", sp.tplP),
+Array.of("Вывод слова Старт", "Замени ... на Старт", sp.p1 + "Старт" + sp.p2, "Старт", "Слово Старт", sp.tplP),
+Array.of("Создание переменной", "Замени ... на 5", sp.v1 + "5" + sp.v2, "5", "Переменные", sp.tplV),
+Array.of("Здоровье героя 100", "Замени ... на 100", sp.v1 + "100" + sp.v2, "100", "Здоровье", sp.tplV),
+Array.of("Вывод слова Победа", "Замени ... на Победа", sp.p1 + "Победа" + sp.p2, "Победа", "Победа", sp.tplP),
+Array.of("Ввод данных от пользователя", "Заполни пропуск ... для чтения ввода:\n" + sp.inp, sp.inp, "Данные считаны!", "Ввод данных", sp.tplInp),
+Array.of("Мини-Калькулятор", "Замени ... на сложение чисел (a + b или 15 + 27):\n" + sp.calc, sp.calc, "Результат сложения выведен!", "Калькулятор", sp.tplCalc),
+Array.of("Переменная 42", "Замени ... на 42", sp.v1 + "42" + sp.v2, "42", "Ответ 42", sp.tplV),
+Array.of("Вывод слова Код", "Замени ... на Код", sp.p1 + "Код" + sp.p2, "Код", "Строки", sp.tplP),
+Array.of("Переменная 77", "Замени ... на 77", sp.v1 + "77" + sp.v2, "77", "Удача 77", sp.tplV),
+Array.of("Вывод слова Огонь", "Замени ... на Огонь", sp.p1 + "Огонь" + sp.p2, "Огонь", "Стихия", sp.tplP),
+Array.of("Переменная 250", "Замени ... на 250", sp.v1 + "250" + sp.v2, "250", "Опыт XP", sp.tplV),
+Array.of("Вывод слова Щит", "Замени ... на Щит", sp.p1 + "Щит" + sp.p2, "Щит", "Защита", sp.tplP),
+Array.of("Переменная 999", "Замени ... на 999", sp.v1 + "999" + sp.v2, "999", "Максимум", sp.tplV),
+Array.of("Вывод слова Меч", "Замени ... на Меч", sp.p1 + "Меч" + sp.p2, "Меч", "Оружие", sp.tplP),
+Array.of("Переменная 15", "Замени ... на 15", sp.v1 + "15" + sp.v2, "15", "Скорость", sp.tplV),
+Array.of("Вывод слова Магия", "Замени ... на Магия", sp.p1 + "Магия" + sp.p2, "Магия", "Магия", sp.tplP),
+Array.of("Переменная 88", "Замени ... на 88", sp.v1 + "88" + sp.v2, "88", "Броня", sp.tplV),
+Array.of("Вывод слова Портал", "Замени ... на Портал", sp.p1 + "Портал" + sp.p2, "Портал", "Портал", sp.tplP),
+Array.of("Переменная 300", "Замени ... на 300", sp.v1 + "300" + sp.v2, "300", "Мана", sp.tplV),
+Array.of("Вывод слова Дракон", "Замени ... на Дракон", sp.p1 + "Дракон" + sp.p2, "Дракон", "Босс", sp.tplP),
+Array.of("Переменная 55", "Замени ... на 55", sp.v1 + "55" + sp.v2, "55", "Сила", sp.tplV),
+Array.of("Вывод слова Кристалл", "Замени ... на Кристалл", sp.p1 + "Кристалл" + sp.p2, "Кристалл", "Ресурс", sp.tplP),
+Array.of("Переменная 12", "Замени ... на 12", sp.v1 + "12" + sp.v2, "12", "Ловкость", sp.tplV),
+Array.of("Вывод слова Космос", "Замени ... на Космос", sp.p1 + "Космос" + sp.p2, "Космос", "Космос", sp.tplP),
+Array.of("Переменная 500", "Замени ... на 500", sp.v1 + "500" + sp.v2, "500", "Золото", sp.tplV),
+Array.of("Объявление функции", "Замени ... на " + sp.f, sp.f, "Функция готова", "Функции", "..."),
+Array.of("Структура/Класс", "Замени ... на " + sp.cls, sp.cls, "Структура создана", "Классы", "..."),
+Array.of("ФИНАЛ " + sp.name, "Замени ... на Король " + sp.name, sp.p1 + "Король " + sp.name + sp.p2, "Король " + sp.name, "КОРОНА: Финал", sp.tplP)
+);
+db.push(arr);
 });
-let curLang = 0, curNode = 0;
-let progress = JSON.parse(localStorage.getItem("mapProgV2") || "{}");
+let curLang = 0, curNode = 0, tasksEnabled = true;
+let progress = JSON.parse(localStorage.getItem("uniqueMap30") || "{}");
 const sel = document.getElementById("sel"), ed = document.getElementById("ed"), out = document.getElementById("out"), frame = document.getElementById("frame");
-function isDone(l, n) { return !!(progress[l] && progress[l][n]); }
-function isOpen(l, n) { return n === 0 || isDone(l, n - 1); }
+const isDone = (l, n) => !!(progress[l] && progress[l][n]);
+function isOpen(l, n) {
+const reqs = nodes.at(n).req;
+if (reqs.length === 0) return true;
+return reqs.every(r => isDone(l, r));
+}
+function updateCounter() {
+let count = 0;
+if (progress[curLang]) count = Object.keys(progress[curLang]).length;
+document.getElementById("progCounter").innerText = "Пройдено: " + count + " / 30";
+}
+function toggleTasks() {
+tasksEnabled = !tasksEnabled;
+const btn = document.getElementById("modeBtn");
+const mapCard = document.getElementById("mapCard");
+const theoryCard = document.getElementById("theoryCard");
+const mainGrid = document.getElementById("mainGrid");
+const runBtn = document.getElementById("runBtn");
+const resetCodeBtn = document.getElementById("resetCodeBtn");
+const edTitle = document.getElementById("editorTitle");
+if (tasksEnabled) {
+btn.innerText = "Задания: ВКЛ";
+btn.className = "mode-btn on";
+mapCard.style.display = "block";
+theoryCard.style.display = "block";
+mainGrid.classList.remove("free-mode");
+runBtn.innerText = "Запустить и Проверить";
+resetCodeBtn.innerText = "Вернуть шаблон";
+edTitle.innerText = "Редактор кода";
+drawMapPicture();
+loadTask();
+} else {
+btn.innerText = "Задания: ВЫКЛ (Свободный режим)";
+btn.className = "mode-btn off";
+mapCard.style.display = "none";
+theoryCard.style.display = "none";
+mainGrid.classList.add("free-mode");
+runBtn.innerText = "Запустить без ограничений";
+resetCodeBtn.innerText = "Очистить";
+edTitle.innerText = "Свободный редактор (" + langNames.at(curLang) + ") — пиши любой код!";
+ed.value = "";
+out.style.color = "#cdd6f4";
+out.innerText = "Свободный режим включен. Пиши любой код без проверок и ограничений!";
+frame.style.display = "none";
+}
+}
+function resetCurrentEditor() {
+if (tasksEnabled) {
+ed.value = db.at(curLang).at(curNode).at(5);
+out.style.color = "#cdd6f4";
+out.innerText = "Шаблон с пропуском «...» восстановлен!";
+} else {
+ed.value = "";
+out.innerText = "Очищено";
+}
+frame.style.display = "none";
+}
 function drawMapPicture() {
-const wrap = document.getElementById("mapWrap");
-const canvas = document.getElementById("mapCanvas");
-const pinsDiv = document.getElementById("mapPins");
-canvas.width = wrap.clientWidth;
-canvas.height = wrap.clientHeight;
-const ctx = canvas.getContext("2d");
+if (!tasksEnabled) return;
+updateCounter();
+const canvas = document.getElementById("mapCanvas"), pinsDiv = document.getElementById("mapPins");
 const th = themes.at(curLang);
+const ctx = canvas.getContext("2d");
 const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
 grad.addColorStop(0, th.sky);
 grad.addColorStop(1, th.ground);
 ctx.fillStyle = grad;
 ctx.fillRect(0, 0, canvas.width, canvas.height);
 ctx.fillStyle = th.accent;
-for (let i = 0; i < 35; i++) {
-const sx = ((i * 73 + curLang * 41) % 100) / 100 * canvas.width;
-const sy = ((i * 29) % 45) / 100 * canvas.height;
+for (let i = 0; i < 65; i++) {
 ctx.beginPath();
-ctx.arc(sx, sy, (i % 2) + 1, 0, Math.PI * 2);
+ctx.arc((i * 137 + curLang * 41) % canvas.width, (i * 29) % 180, (i % 2) + 1, 0, Math.PI * 2);
 ctx.fill();
 }
 ctx.fillStyle = th.hill;
+for (let h = 0; h < 5; h++) {
+let hx = h * 420;
 ctx.beginPath();
-ctx.moveTo(0, canvas.height);
-ctx.lineTo(0, canvas.height * 0.55);
-ctx.quadraticCurveTo(canvas.width * 0.25, canvas.height * 0.25, canvas.width * 0.5, canvas.height * 0.6);
-ctx.quadraticCurveTo(canvas.width * 0.78, canvas.height * 0.2, canvas.width, canvas.height * 0.5);
-ctx.lineTo(canvas.width, canvas.height);
+ctx.moveTo(hx, canvas.height);
+ctx.quadraticCurveTo(hx + 210, 110, hx + 420, canvas.height);
 ctx.fill();
-ctx.fillStyle = th.ground;
-ctx.fillRect(0, canvas.height * 0.65, canvas.width, canvas.height * 0.35);
-for (let i = 0; i < points.length - 1; i++) {
-const p1 = points.at(i);
-const p2 = points.at(i + 1);
-const x1 = (p1.x / 100) * canvas.width;
-const y1 = (p1.y / 100) * canvas.height;
-const x2 = (p2.x / 100) * canvas.width;
-const y2 = (p2.y / 100) * canvas.height;
+}
+edges.forEach(e => {
+const p1 = nodes.at(e.a), p2 = nodes.at(e.b);
 ctx.beginPath();
-ctx.moveTo(x1, y1);
-ctx.lineTo(x2, y2);
-ctx.lineWidth = 6;
-if (isDone(curLang, i)) {
-ctx.setLineDash(new Array());
+ctx.moveTo(p1.x, p1.y);
+ctx.lineTo(p2.x, p2.y);
+ctx.lineWidth = 4;
+if (isDone(curLang, e.a)) {
+ctx.setLineDash(Array.of());
 ctx.strokeStyle = "#a6e3a1";
 } else {
-ctx.setLineDash(new Array(8, 8));
-ctx.strokeStyle = "rgba(255,255,255,0.4)";
+ctx.setLineDash(Array.of(6, 6));
+ctx.strokeStyle = "rgba(255,255,255,0.28)";
 }
 ctx.stroke();
-}
-ctx.setLineDash(new Array());
+});
+ctx.setLineDash(Array.of());
 pinsDiv.innerHTML = "";
-points.forEach((pt, idx) => {
-const done = isDone(curLang, idx);
-const open = isOpen(curLang, idx);
+nodes.forEach((pt, idx) => {
+const done = isDone(curLang, idx), open = isOpen(curLang, idx);
+const needTwo = pt.req.length >= 2 && !open && !done;
+const taskInfo = db.at(curLang).at(idx);
 const pin = document.createElement("div");
 pin.className = "pin " + (done ? "completed" : (open ? "unlocked" : "locked")) + (idx === curNode ? " selected" : "");
-pin.style.left = pt.x + "%";
-pin.style.top = pt.y + "%";
+pin.style.left = pt.x + "px";
+pin.style.top = pt.y + "px";
 const numSpan = document.createElement("span");
-numSpan.innerText = idx === 11 ? "👑" : (idx + 1);
+if (idx === 29) numSpan.innerText = "👑";
+else if (needTwo) numSpan.innerText = "🔒2";
+else numSpan.innerText = (idx + 1);
 const lblSpan = document.createElement("span");
 lblSpan.className = "pin-label";
-lblSpan.innerText = pt.label;
+lblSpan.innerText = taskInfo.at(4);
 pin.appendChild(numSpan);
 pin.appendChild(lblSpan);
-pin.onclick = function() {
+pin.onclick = () => {
 if (!open && !done) {
 out.style.color = "#f9e2af";
-out.innerText = "Этот этап на карте закрыт! Пройди предыдущий кружок по тропинке.";
+if (pt.req.length >= 2) {
+out.innerText = "Перекресток «" + taskInfo.at(4) + "» закрыт на двойной замок (🔒2)! Выполни ОБА задания: #" + (pt.req.at(0) + 1) + " и #" + (pt.req.at(1) + 1) + ".";
+} else {
+out.innerText = "Задание «" + taskInfo.at(4) + "» закрыто! Сначала выполни задание #" + (pt.req.at(0) + 1) + ".";
+}
 return;
 }
-curNode = idx;
-loadTask();
-drawMapPicture();
+curNode = idx; loadTask(); drawMapPicture();
 };
 pinsDiv.appendChild(pin);
 });
 }
-window.addEventListener("resize", drawMapPicture);
 function loadTask() {
-const item = rawCourses.at(curLang).items.at(curNode);
-document.getElementById("tTitle").innerText = rawCourses.at(curLang).name + " — Уровень " + (curNode + 1) + " (" + points.at(curNode).label + ")";
+const item = db.at(curLang).at(curNode);
+document.getElementById("tTitle").innerText = langNames.at(curLang) + " — " + item.at(4) + " (#" + (curNode + 1) + ")";
 document.getElementById("tInfo").innerText = item.at(0);
 document.getElementById("tTask").innerText = item.at(1);
-ed.value = "";
+// Сразу вставляем в редактор шаблон с пропуском "..."
+ed.value = item.at(5);
 out.style.color = "#cdd6f4";
-out.innerText = "Напиши код и нажми «Запустить и Проверить»...";
+out.innerText = "Замени «...» в редакторе выше и нажми «Запустить и Проверить»...";
 frame.style.display = "none";
 }
 function changeLang() {
 curLang = parseInt(sel.value);
 curNode = 0;
-drawMapPicture();
-loadTask();
+const vp = document.getElementById("mapViewport");
+vp.scrollLeft = vp.scrollWidth;
+if (tasksEnabled) { drawMapPicture(); loadTask(); }
+else {
+document.getElementById("editorTitle").innerText = "Свободный редактор (" + langNames.at(curLang) + ") — пиши любой код!";
+ed.value = "";
+out.innerText = "Выбран язык: " + langNames.at(curLang) + ". Пиши что угодно!";
+}
+}
+function runFreeCode(code) {
+frame.style.display = "none";
+if (!code) { out.style.color = "#f9e2af"; out.innerText = "Напиши хоть строчку кода!"; return; }
+if (curLang === 3) {
+out.style.color = "#a6e3a1"; out.innerText = "HTML-код отрисован в окне ниже:";
+frame.style.display = "block"; frame.srcdoc = code; return;
+}
+if (curLang === 1) {
+try {
+let logs = Array.of();
+const fakeConsole = { log: function() { logs.push(Array.from(arguments).join(" ")); } };
+new Function("console", code)(fakeConsole);
+out.style.color = "#a6e3a1";
+out.innerText = "Вывод консоли JS:\n" + (logs.join("\n") || "(код выполнен без ошибок)");
+} catch (e) { out.style.color = "#f38ba8"; out.innerText = "Ошибка JavaScript:\n" + e.message; }
+return;
+}
+let outputs = Array.of();
+code.split("\n").forEach(line => {
+let q1 = line.indexOf('"'), q2 = line.lastIndexOf('"');
+if (q1 !== -1 && q2 > q1) outputs.push(line.substring(q1 + 1, q2));
+else {
+let s1 = line.indexOf("'"), s2 = line.lastIndexOf("'");
+if (s1 !== -1 && s2 > s1) outputs.push(line.substring(s1 + 1, s2));
+}
+});
+out.style.color = "#a6e3a1";
+out.innerText = outputs.length > 0 ? ("Вывод программы:\n" + outputs.join("\n")) : ("Код на " + langNames.at(curLang) + " выполнен!\n" + code);
 }
 function checkCode() {
-const item = rawCourses.at(curLang).items.at(curNode);
 const code = ed.value.trim();
-const cleanCode = code.replace(/\s+/g, "").replace(/"/g, "'").toLowerCase();
-const cleanHint = item.at(2).replace(/\s+/g, "").replace(/"/g, "'").toLowerCase();
-const altHello = curNode === 0 && (curLang <= 2) && cleanCode.includes("приветмир!");
+if (!tasksEnabled) { runFreeCode(code); return; }
+const item = db.at(curLang).at(curNode);
+const cleanCode = code.replace(/\s+/g, "").replace(/"/g, "'").replace(/;$/g, "").toLowerCase();
+const cleanHint = item.at(2).replace(/\s+/g, "").replace(/"/g, "'").replace(/;$/g, "").toLowerCase();
+const altHello = curNode === 0 && curLang <= 2 && cleanCode.includes("приветмир!");
 frame.style.display = "none";
 if (cleanCode.includes(cleanHint) || altHello) {
 if (!progress[curLang]) progress[curLang] = {};
 progress[curLang][curNode] = true;
-localStorage.setItem("mapProgV2", JSON.stringify(progress));
+localStorage.setItem("uniqueMap30", JSON.stringify(progress));
 out.style.color = "#a6e3a1";
-out.innerText = "Вывод программы:\n" + item.at(3) + "\n\nУРОВЕНЬ ПРОЙДЕН! Открыт следующий кружок на карте!";
+out.innerText = "Вывод программы:\n" + item.at(3) + "\n\nЗАДАНИЕ «" + item.at(4) + "» ПРОЙДЕНО! Проверь новые ветки на карте!";
 if (curLang === 3) { frame.style.display = "block"; frame.srcdoc = code; }
-if (curNode < 11) {
-curNode++;
-setTimeout(() => { loadTask(); drawMapPicture(); }, 900);
-}
 drawMapPicture();
 } else {
 out.style.color = "#f38ba8";
-out.innerText = "Пока неверно. Проверь синтаксис или нажми «Подсказка»!";
+out.innerText = "Пока неверно. Убедись, что ты заменил «...» именно на то, что указано в задании!";
 }
 }
-function showHint() { alert("Подсказка:\n" + rawCourses.at(curLang).items.at(curNode).at(2)); }
 function resetProgress() {
-if (confirm("Сбросить прохождение карты?")) {
-progress = {};
-localStorage.removeItem("mapProgV2");
-curNode = 0;
-drawMapPicture();
-loadTask();
+if (confirm("Сбросить все 30 уровней на карте?")) {
+progress = {}; localStorage.removeItem("uniqueMap30"); curNode = 0; drawMapPicture(); loadTask();
 }
 }
 function toggleGameBox() {
 const p = document.getElementById("gamePanel");
 p.style.display = p.style.display === "block" ? "none" : "block";
-if (p.style.display === "block") runWebGame();
 }
-function runWebGame() { document.getElementById("gameFrame").srcdoc = document.getElementById("gameCode").value; }
+function runWebGame() {
+const f = document.getElementById("gameFrame");
+f.srcdoc = document.getElementById("gameCode").value;
+setTimeout(() => f.focus(), 100);
+}
+const vp = document.getElementById("mapViewport");
+let isDown = false, startX, scrollLeft;
+vp.addEventListener("mousedown", e => { isDown = true; startX = e.pageX - vp.offsetLeft; scrollLeft = vp.scrollLeft; });
+vp.addEventListener("mouseleave", () => isDown = false);
+vp.addEventListener("mouseup", () => isDown = false);
+vp.addEventListener("mousemove", e => {
+if (!isDown) return;
+e.preventDefault();
+vp.scrollLeft = scrollLeft - (e.pageX - vp.offsetLeft - startX) * 1.5;
+});
 changeLang();
 </script>
 </body>
